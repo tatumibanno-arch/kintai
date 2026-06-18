@@ -42,10 +42,10 @@ function renderLogin() {
       h('h1', { class: 'auth-title', text: '勤怠表' }),
       h('p', { class: 'muted', text: getMode() === 'cloud' ? 'クラウドモード（共有）' : 'ローカルモード（この端末に保存・無料ですぐ利用可）' }),
       mode === 'signup' ? name : null, email, pass, submit,
-      getMode() === 'local' ? h('p', { class: 'auth-switch' }, [
+      h('p', { class: 'auth-switch' }, [
         h('span', { text: mode === 'login' ? 'アカウントが未作成の方は ' : 'すでにアカウントをお持ちの方は ' }),
         h('a', { href: '#', onClick: (e) => { e.preventDefault(); mode = mode === 'login' ? 'signup' : 'login'; render(); } }, mode === 'login' ? '新規登録' : 'ログイン'),
-      ]) : null,
+      ]),
       getMode() === 'local' ? h('p', { class: 'hint', text: '※ローカルモードでは最初に登録した方が「総務（管理者）」になります。' }) : null,
     ].filter(Boolean));
     async function go() {
