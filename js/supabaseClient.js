@@ -8,8 +8,9 @@
 // anon key はフロントに公開して問題ない鍵です（アクセス制御は DB の RLS で担保）。
 // 値が未設定（プレースホルダのまま）の場合は、自動で「ローカルモード」
 // （この端末の localStorage に保存）で動作します。アカウント不要で今すぐ試せます。
-export const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-export const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+export const SUPABASE_URL = 'https://gouzeijzrpwsyavclzyv.supabase.co';
+// 公開可能キー（publishable / anon）。公開して安全。シークレットキーは絶対に置かない。
+export const SUPABASE_ANON_KEY = 'sb_publishable_XB7Mev0eipxIIeTn1VsGdg_XaWfGR84';
 
 // 両方が実際の値に置き換わっていればクラウドモード。
 export const CLOUD_ENABLED =

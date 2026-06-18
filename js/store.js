@@ -14,7 +14,8 @@ export async function initStore() {
   if (_initialized) return { mode: _mode };
   if (CLOUD_ENABLED) {
     try {
-      const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+      const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('CDN timeout')), ms))]);
+      const { createClient } = await withTimeout(import('https://esm.sh/@supabase/supabase-js@2'), 10000);
       const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: { persistSession: true, autoRefreshToken: true },
       });
