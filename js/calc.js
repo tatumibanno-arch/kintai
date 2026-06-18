@@ -96,14 +96,24 @@ export function computeRow(record, settings = DEFAULT_SETTINGS) {
   // 休日労働：休日区分の日に実労働があれば全量を休日労働とみなす
   const holidayWorkMin = isHolidayCategory(cat) && worked > 0 ? worked : 0;
 
-  // 所定内／残業（休日は所定内の概念を持たず全量残業扱い）
+  // 所定内／残業
+  // 残業 ＝「就業前の超過（始業より前）」＋「終業後の超過（終業より後）」。実労働で頭打ち。
+  // 休日は所定内の概念を持たず全量を残業扱い。
   let scheduledInMin, overtimeMin;
   if (isHolidayCategory(cat)) {
     scheduledInMin = 0;
     overtimeMin = worked;
   } else {
-    scheduledInMin = Math.min(worked, s.scheduledWorkMinutes);
-    overtimeMin = Math.max(0, worked - s.scheduledWorkMinutes);
+    const wsMin = parseTimeToMin(s.workStart); // 所定始業
+    const weMin = parseTimeToMin(s.workEnd);   // 所定終業
+    if (wsMin != null && weMin != null) {
+      const beforeMin = Math.max(0, Math.min(outMin, wsMin) - inMin); // 就業前の超過
+      const afterMin = Math.max(0, outMin - Math.max(inMin, weMin));   // 終業後の超過
+      overtimeMin = Math.min(worked, beforeMin + afterMin);
+    } else {
+      overtimeMin = Math.max(0, worked - s.scheduledWorkMinutes);      // 設定不備時のフォールバック
+    }
+    scheduledInMin = Math.max(0, worked - overtimeMin);
   }
   // 法定外残業（1日8時間超）
   const statutoryOvertimeMin = isHolidayCategory(cat)

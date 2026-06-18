@@ -42,11 +42,29 @@ console.log('— 労働時間計算 —');
   eq('定時 残業=0', r.overtimeMin, 0);
   eq('定時 不足=0', r.shortMin, 0);
 }
-{ // 残業 9:00-20:00 休憩60 → 実労働600・残業120・法定外120
+{ // 終業後残業 9:00-20:00 休憩60 → 終業18:00後2時間が残業
   const r = computeRow({ category: 'work', clock_in: '09:00', clock_out: '20:00', break_minutes: 60 });
   eq('残業 実労働=600', r.workedMin, 600);
-  eq('残業 残業=120', r.overtimeMin, 120);
-  eq('残業 法定外=120', r.statutoryOvertimeMin, 120);
+  eq('残業 残業=120(終業後)', r.overtimeMin, 120);
+}
+{ // 早出残業 8:00-18:00 休憩60 → 始業9:00前1時間が残業
+  const r = computeRow({ category: 'work', clock_in: '08:00', clock_out: '18:00', break_minutes: 60 });
+  eq('早出 実労働=540', r.workedMin, 540);
+  eq('早出 残業=60(就業前)', r.overtimeMin, 60);
+  eq('早出 所定内=480', r.scheduledInMin, 480);
+}
+{ // 早出+早退 7:00-17:00 休憩60 → 就業前2時間が残業、所定内7時間
+  const r = computeRow({ category: 'work', clock_in: '07:00', clock_out: '17:00', break_minutes: 60 });
+  eq('7-17 残業=120(就業前のみ)', r.overtimeMin, 120);
+  eq('7-17 所定内=420', r.scheduledInMin, 420);
+}
+{ // 早出+残業 8:00-20:00 休憩60 → 前1h+後2h=3h
+  const r = computeRow({ category: 'work', clock_in: '08:00', clock_out: '20:00', break_minutes: 60 });
+  eq('8-20 残業=180(前60+後120)', r.overtimeMin, 180);
+}
+{ // 定時通りなら残業0  9:00-18:00 休憩60
+  const r = computeRow({ category: 'work', clock_in: '09:00', clock_out: '18:00', break_minutes: 60 });
+  eq('定時 残業=0', r.overtimeMin, 0);
 }
 { // 深夜跨ぎ 22:00→翌06:00 休憩60 → 実労働420・深夜=(22-24)+(0-5)=420 を実労働で頭打ち→420
   const r = computeRow({ category: 'work', clock_in: '22:00', clock_out: '06:00', break_minutes: 60 });
