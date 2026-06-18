@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($node = \\(Get-Command node -ErrorAction SilentlyContinue\\); $py = \\(Get-Command python -ErrorAction SilentlyContinue\\); $npx = \\(Get-Command npx -ErrorAction SilentlyContinue\\); \"node: $\\(if\\($node\\){node --version}else{'なし'}\\)\"; \"python: $\\(if\\($py\\){python --version}else{'なし'}\\)\"; \"npx: $\\(if\\($npx\\){'あり'}else{'なし'}\\)\")"
+    ]
+  }
+}

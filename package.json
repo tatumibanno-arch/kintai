@@ -1,0 +1,11 @@
+{
+  "name": "kintai-hyo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "勤怠表システム（出退勤入力・16日締め・総務確認）。ビルド不要の静的Webアプリ。",
+  "scripts": {
+    "test": "node test/logic.test.mjs",
+    "serve": "node -e \"import('node:http').then(()=>0)\" && npx --yes serve ."
+  }
+}
